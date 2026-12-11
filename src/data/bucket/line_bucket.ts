@@ -1,5 +1,4 @@
 import {LineLayoutArray, LineExtLayoutArray, LineOffsetLayoutArray} from '../array_types.g.ts';
-import {GEOJSONVT_CLIP_END, GEOJSONVT_CLIP_START} from '@maplibre/geojson-vt';
 import {members as layoutAttributes} from './line_attributes.ts';
 import {members as layoutAttributesExt} from './line_attributes_ext.ts';
 import {members as layoutAttributesOffset} from './line_attributes_offset.ts';
@@ -123,6 +122,13 @@ const LINE_DISTANCE_SCALE = 1 / 2;
 
 // The maximum line distance, in tile units, that fits in the buffer.
 const MAX_LINE_DISTANCE = Math.pow(2, LINE_DISTANCE_BUFFER_BITS - 1) / LINE_DISTANCE_SCALE;
+
+/**
+ * The properties geojson-vt gives a line it clips: where the piece starts and ends along the whole line, from 0 to 1.
+ * Line buckets also load on the main thread, which never runs geojson-vt, so the names are not imported from it.
+ */
+const CLIP_START_PROPERTY = 'geojsonvt_clip_start';
+const CLIP_END_PROPERTY = 'geojsonvt_clip_end';
 
 type LineClips = {
     start: number;
@@ -329,9 +335,9 @@ export class LineBucket implements Bucket {
     }
 
     lineFeatureClips(feature: BucketFeature): LineClips | undefined {
-        if (!!feature.properties && Object.hasOwn(feature.properties, GEOJSONVT_CLIP_START) && Object.hasOwn(feature.properties, GEOJSONVT_CLIP_END)) {
-            const start = +feature.properties[GEOJSONVT_CLIP_START];
-            const end = +feature.properties[GEOJSONVT_CLIP_END];
+        if (!!feature.properties && Object.hasOwn(feature.properties, CLIP_START_PROPERTY) && Object.hasOwn(feature.properties, CLIP_END_PROPERTY)) {
+            const start = +feature.properties[CLIP_START_PROPERTY];
+            const end = +feature.properties[CLIP_END_PROPERTY];
             return {start, end};
         }
     }

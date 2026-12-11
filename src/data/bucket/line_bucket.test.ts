@@ -1,5 +1,6 @@
 import {beforeAll, describe, test, expect, vi} from 'vitest';
 import Point from '@mapbox/point-geometry';
+import {GEOJSONVT_CLIP_END, GEOJSONVT_CLIP_START} from '@maplibre/geojson-vt';
 import {SegmentVector} from '../segment.ts';
 import {LineBucket} from './line_bucket.ts';
 import {LineStyleLayer} from '../../style/style_layer/line_style_layer.ts';
@@ -304,5 +305,13 @@ describe('LineBucket', () => {
         ], polygon, undefined, undefined, undefined, undefined, undefined, noSubdivision);
 
         expect(bucket.isEmpty()).toBe(true);
+    });
+});
+
+describe('lineFeatureClips', () => {
+    test('reads the range geojson-vt clipped a line to', () => {
+        const bucket = createLineBucket({id: 'test'});
+        const feature = {properties: {[GEOJSONVT_CLIP_START]: 0.25, [GEOJSONVT_CLIP_END]: 0.5}} as unknown as BucketFeature;
+        expect(bucket.lineFeatureClips(feature)).toEqual({start: 0.25, end: 0.5});
     });
 });

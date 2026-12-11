@@ -1,5 +1,6 @@
 import {describe, test, expect} from 'vitest';
 import fs from 'fs';
+import {globSync} from 'glob';
 import packageJson from '../../package.json' assert {type: 'json'};
 
 describe('production bundle', () => {
@@ -26,5 +27,11 @@ describe('production bundle', () => {
         ];
         const leaked = workerMap.sources.filter(source => forbidden.some(pattern => source.includes(pattern)));
         expect(leaked).toEqual([]);
+    });
+
+    test('code the main thread loads excludes geojson-vt, which only the worker runs', () => {
+        const mainThreadFiles = ['dist/maplibre-gl.mjs', ...globSync('dist/maplibre-gl-shared-*.mjs', {ignore: ['dist/*-dev.mjs', 'dist/*-dev-*.mjs']})];
+        const sources: string[] = mainThreadFiles.flatMap(file => JSON.parse(fs.readFileSync(`${file}.map`, 'utf8')).sources);
+        expect(sources.filter(source => source.includes('/@maplibre/geojson-vt/'))).toEqual([]);
     });
 });
