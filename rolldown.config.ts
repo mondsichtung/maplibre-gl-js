@@ -1,6 +1,7 @@
 import {defineConfig, type RolldownOptions} from 'rolldown';
 import {dts} from 'rolldown-plugin-dts';
 import banner from './build/banner';
+import {slim} from './build/slim';
 import packageJSON from './package.json' with {type: 'json'};
 
 const production = process.env.BUILD === 'production';
@@ -26,6 +27,7 @@ const dtsBundle: RolldownOptions = {
 const bundleOptions: RolldownOptions = {
     platform: 'browser',
     treeshake: production,
+    plugins: production ? [slim()] : [],
     output: {
         dir: 'dist',
         format: 'es',

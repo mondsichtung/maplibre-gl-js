@@ -34,4 +34,17 @@ describe('production bundle', () => {
         const sources: string[] = mainThreadFiles.flatMap(file => JSON.parse(fs.readFileSync(`${file}.map`, 'utf8')).sources);
         expect(sources.filter(source => source.includes('/@maplibre/geojson-vt/'))).toEqual([]);
     });
+
+    test('bundle excludes what only the modules build/slim.ts stubs import', () => {
+        const files = ['dist/maplibre-gl.mjs', 'dist/maplibre-gl-worker.mjs', ...globSync('dist/maplibre-gl-shared-*.mjs', {ignore: ['dist/*-dev.mjs', 'dist/*-dev-*.mjs']})];
+        const sources: string[] = files.flatMap(file => JSON.parse(fs.readFileSync(`${file}.map`, 'utf8')).sources);
+        const leftOut = [
+            '/maplibre-gl-style-spec/dist/validate/',
+            '/src/data/bucket/circle_bucket.ts',
+            '/src/data/bucket/heatmap_bucket.ts',
+            '/src/data/dem_data.ts',
+            '/src/tile/terrain_tile_manager.ts',
+        ];
+        expect(sources.filter(source => leftOut.some(pattern => source.includes(pattern)))).toEqual([]);
+    });
 });

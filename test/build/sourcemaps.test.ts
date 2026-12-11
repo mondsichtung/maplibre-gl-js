@@ -95,7 +95,8 @@ describe('main sourcemap', () => {
         // type-only files compile to nothing, and test-only helpers don't end
         // up in the production bundle. If this number jumps, real source files
         // are getting dropped, and it should be investigated before raising the limit.
+        // build/slim.ts leaves out 48 more: the shaders it empties and what only its stubbed modules import.
         const s2 = setMinus(expectedEntriesInSourcemapJSON, actualEntriesInSourcemapJSON);
-        expect(s2.length).toBeLessThan(23);
+        expect(s2.length).toBeLessThan(23 + 48);
     });
 });
