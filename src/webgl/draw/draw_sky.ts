@@ -1,7 +1,7 @@
 import {StencilMode} from '../stencil_mode.ts';
 import {DepthMode} from '../depth_mode.ts';
 import {CullFaceMode} from '../cull_face_mode.ts';
-import {skyUniformValues} from '../program/sky_program.ts';
+import {isSkyInvisible, skyUniformValues} from '../program/sky_program.ts';
 import {atmosphereUniformValues} from '../program/atmosphere_program.ts';
 import {getAtmosphereAltitudeBlend, getGlobeCenterInViewSpace, getGlobeRadiusPixels} from '../../geo/projection/globe_utils.ts';
 import {mat4, vec3} from 'gl-matrix';
@@ -20,6 +20,7 @@ export function drawSky(mesh: Mesh, frameRenderContext: FrameRenderContext): voi
     const {sky, pixelRatio} = frameRenderContext.data;
 
     const skyUniforms = skyUniformValues(sky, frameRenderContext.projectedCamera, pixelRatio);
+    if (isSkyInvisible(skyUniforms, frameRenderContext.projectedCamera, pixelRatio)) return;
 
     const depthMode = new DepthMode(gl.LEQUAL, DepthMode.ReadWrite, [0, 1]);
     const stencilMode = StencilMode.disabled;
